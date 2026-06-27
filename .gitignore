@@ -1,0 +1,12 @@
+# OS / 편집기
+Thumbs.db
+.DS_Store
+*.swp
+.vscode/
+.idea/
+
+# 의존성 (현재 무빌드라 없음, 대비)
+node_modules/
+
+# 로그/임시
+*.log

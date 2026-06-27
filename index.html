@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CoinDesk Autoposting (RAG)</title>
+<link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+
+<header class="app">
+  <h1>📰 CoinDesk Autoposting</h1>
+  <p>당일 "Most Read" 인기 기사 → 내 과거 글(벡터 DB)을 RAG로 참고 → 내 관점·문체 반영 한국어 초안</p>
+</header>
+
+<div class="layout">
+  <main>
+
+    <!-- ① 기사 패널 -->
+    <section class="panel">
+      <h2>① 인기 기사 <span class="badge">Most Read</span></h2>
+      <p class="sub">CoinDesk Most Read 섹션을 불러옵니다. 실패 시 직접 붙여넣기로 진행하세요.</p>
+      <div class="row">
+        <button class="btn primary" id="btn-load">⟳ Most Read 불러오기</button>
+        <button class="btn" id="btn-paste">✎ 직접 붙여넣기</button>
+        <span class="status" id="article-status">대기 중</span>
+      </div>
+
+      <!-- 수동 입력 영역 (기본 숨김) -->
+      <div id="manual-box" class="manual-box hidden">
+        <label class="fld">기사 제목</label>
+        <input class="box" id="manual-title" placeholder="기사 제목">
+        <label class="fld">기사 URL (선택)</label>
+        <input class="box" id="manual-url" placeholder="https://www.coindesk.com/...">
+        <label class="fld">기사 본문/요약</label>
+        <textarea class="box" id="manual-body" style="min-height:90px;" placeholder="기사 본문이나 요약을 붙여넣으세요"></textarea>
+        <div class="row" style="margin-top:8px;">
+          <button class="btn primary" id="btn-manual-add">이 기사 사용</button>
+        </div>
+      </div>
+
+      <ul class="articles" id="article-list"></ul>
+    </section>
+
+    <!-- ② 설정 패널 -->
+    <section class="panel">
+      <h2>② 생성 설정 <span class="badge">RAG + Claude</span></h2>
+      <p class="sub">기사를 Voyage로 임베딩 → 내 과거 글 검색 → Claude가 내 문체로 초안 작성</p>
+
+      <div class="grid2">
+        <div>
+          <label class="fld">Claude API 키</label>
+          <input class="box" type="password" id="claude-key" placeholder="sk-ant-…">
+        </div>
+        <div>
+          <label class="fld">Voyage API 키 (임베딩용)</label>
+          <input class="box" type="password" id="voyage-key" placeholder="pa-…">
+        </div>
+      </div>
+
+      <label class="fld">내 관점 / 핵심 의견</label>
+      <textarea class="box" id="perspective" style="min-height:70px;" placeholder="예: 단기 조정일 뿐 장기 강세 관점. 채굴 비용 대비 저평가라고 봄…"></textarea>
+
+      <div class="grid2">
+        <div>
+          <label class="fld">톤 / 말투</label>
+          <select class="box" id="tone">
+            <option>친근한 블로그체</option>
+            <option>분석적/전문가</option>
+            <option>중립 보도체</option>
+          </select>
+        </div>
+        <div>
+          <label class="fld">길이</label>
+          <select class="box" id="length">
+            <option value="short">짧게(~500자)</option>
+            <option value="medium" selected>보통(~1000자)</option>
+            <option value="long">길게(~2000자)</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid2">
+        <div>
+          <label class="fld">모델</label>
+          <select class="box" id="model">
+            <option value="claude-sonnet-4-6">claude-sonnet-4-6 (기본)</option>
+            <option value="claude-opus-4-8">claude-opus-4-8</option>
+          </select>
+        </div>
+        <div>
+          <label class="fld">RAG 참고 글 수 (top-K)</label>
+          <select class="box" id="topk">
+            <option value="3" selected>3</option>
+            <option value="5">5</option>
+            <option value="0">0 (RAG 끄기)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:12px;">
+        <button class="btn primary" id="btn-generate">✨ 포스팅 생성 (RAG)</button>
+        <button class="btn" id="btn-save-settings">설정 저장</button>
+        <span class="status" id="gen-status"></span>
+      </div>
+    </section>
+
+    <!-- ③ 결과 패널 -->
+    <section class="panel">
+      <h2>③ 생성 결과</h2>
+      <p class="sub">초안은 직접 수정할 수 있습니다.</p>
+      <textarea class="box" id="result" style="min-height:200px;" placeholder="[생성된 한국어 포스팅 초안이 여기에 표시됩니다]"></textarea>
+
+      <div class="rag-box hidden" id="rag-box">
+        <div class="rag-title">🔎 참고한 내 과거 글 (RAG 출처)</div>
+        <div id="rag-list"></div>
+      </div>
+
+      <div class="row" style="margin-top:10px;">
+        <button class="btn" id="btn-copy">📋 복사</button>
+        <button class="btn primary" id="btn-save-post">💾 저장 + 벡터화</button>
+        <span class="status" id="save-status"></span>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 내 글 보관함 -->
+  <aside>
+    <section class="panel">
+      <h2>🗂 내 글 보관함</h2>
+      <p class="sub">IndexedDB 벡터 DB · 클릭 시 결과에 다시 로드</p>
+      <div id="archive-list"></div>
+    </section>
+  </aside>
+</div>
+
+<script type="module" src="./js/app.js"></script>
+</body>
+</html>

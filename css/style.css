@@ -1,0 +1,103 @@
+/* CoinDesk Autoposting — 단일 스타일시트 (무빌드) */
+:root {
+  --line: #d9dce0;
+  --line-strong: #5f6368;
+  --bg: #f5f6f7;
+  --panel: #ffffff;
+  --muted: #80868b;
+  --accent: #1a73e8;
+  --accent-d: #1558b0;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Malgun Gothic", system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: #202124;
+  line-height: 1.55;
+}
+header.app {
+  padding: 16px 20px;
+  border-bottom: 2px solid var(--line-strong);
+  background: var(--panel);
+}
+header.app h1 { margin: 0; font-size: 20px; }
+header.app p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 16px;
+  max-width: 1120px;
+  margin: 16px auto;
+  padding: 0 16px;
+}
+@media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+.panel h2 { margin: 0 0 4px; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+.panel .sub { font-size: 12px; color: var(--muted); margin: 0 0 12px; }
+.badge { font-size: 11px; background: #e8f0fe; color: var(--accent-d); border-radius: 4px; padding: 1px 7px; }
+
+.btn {
+  border: 1px solid var(--line-strong);
+  background: #fff; border-radius: 6px;
+  padding: 8px 14px; font-size: 13px; cursor: pointer;
+}
+.btn:hover { background: #f1f3f4; }
+.btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn.primary:hover { background: var(--accent-d); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.status { font-size: 12px; color: var(--muted); }
+.hidden { display: none !important; }
+
+label.fld { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; }
+input.box, select.box, textarea.box {
+  width: 100%; border: 1px solid var(--line); border-radius: 6px;
+  padding: 8px; font-size: 13px; background: #fff; font-family: inherit;
+}
+textarea.box { resize: vertical; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 520px) { .grid2 { grid-template-columns: 1fr; } }
+
+.manual-box { border: 1px dashed var(--line); border-radius: 6px; padding: 12px; margin-top: 12px; background: #fafafa; }
+
+ul.articles { list-style: none; margin: 12px 0 0; padding: 0; }
+ul.articles li {
+  display: flex; gap: 10px; align-items: flex-start;
+  border: 1px solid var(--line); border-radius: 6px;
+  padding: 10px; margin-bottom: 8px; cursor: pointer;
+}
+ul.articles li:hover { background: #f8f9fa; }
+ul.articles li.selected { border: 2px solid var(--accent); background: #e8f0fe; }
+.rank {
+  flex: 0 0 26px; height: 26px; border-radius: 50%;
+  background: var(--line-strong); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700;
+}
+.art-title { font-size: 14px; font-weight: 600; }
+.art-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.src-badge { font-size: 10px; border: 1px solid var(--line); border-radius: 10px; padding: 0 7px; color: var(--muted); }
+
+.rag-box { margin-top: 12px; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 6px; padding: 10px; background: #fafafa; }
+.rag-title { font-size: 12px; font-weight: 600; margin-bottom: 6px; }
+.rag-item { font-size: 12px; padding: 2px 0; }
+.sim { font-size: 10px; color: var(--muted); border: 1px solid var(--line); border-radius: 8px; padding: 0 6px; margin-left: 4px; }
+
+.saved-item { border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; margin-bottom: 8px; font-size: 13px; cursor: pointer; position: relative; }
+.saved-item:hover { background: #f8f9fa; }
+.saved-item .d { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.saved-item .del { position: absolute; right: 8px; top: 8px; font-size: 11px; color: #c5221f; cursor: pointer; border: none; background: none; }
+.vec { font-size: 10px; border-radius: 8px; padding: 0 6px; }
+.vec.ok { color: #1a7f37; border: 1px solid #1a7f37; }
+.vec.pend { color: #9a6700; border: 1px solid #9a6700; }
+.placeholder { color: var(--muted); font-style: italic; font-size: 12px; }
